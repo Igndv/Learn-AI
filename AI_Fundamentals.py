@@ -284,3 +284,84 @@ for i in range(epochs):
 
 # -. Vector are not hardcoded, they start as random numbers but gradually with more training it adjust based on similarity and training to push the similar ones close together and the not so similar away.
 
+# Example :
+import torch
+import torch.nn as nn
+
+# 1. Setup
+vocab = {"deva":0, "builds":1, "ai":2, "robots":3}
+word_embeddings = nn.Embedding(num_embeddings=len(vocab), embedding_dim=3)
+sentence = ["deva", "builds", "robots"]
+
+# 2. Clean Tensor Conversion (One step, no useless dictionaries)
+indices = torch.tensor([vocab[w] for w in sentence], dtype=torch.long)
+embeddings = word_embeddings(indices) # Shape: (3, 3)
+
+# 3. Extract Vectors (KEEP THEM AS VECTORS)
+vec_deva = embeddings[0]
+vec_robots = embeddings[2]
+
+# 4. The Math (Dot Product divided by Norms)
+dot_product = torch.dot(vec_deva, vec_robots)
+norm_deva = torch.norm(vec_deva)
+norm_robots = torch.norm(vec_robots)
+
+cosine_similarity = dot_product / (norm_deva * norm_robots)
+
+print(f"Cosine Similarity: {cosine_similarity.item():.4f}")
+
+# This is for getting the whole multiplication of the whole embedding for similarities
+
+import torch
+import torch.nn as nn
+
+# 1. Setup
+vocab = {"deva":0, "builds":1, "ai":2, "robots":3}
+word_embeddings = nn.Embedding(num_embeddings=len(vocab), embedding_dim=3)
+sentence = ["deva", "builds", "robots"]
+
+# 2. Get the word vectors
+indices = torch.tensor([vocab[w] for w in sentence], dtype=torch.long)
+embeddings = word_embeddings(indices) # Shape is (3, 3)
+
+# ==========================================
+# YOUR TASK IS HERE:
+# 3. Multiply 'embeddings' by 'embeddings.T' using torch.matmul()
+attention_matrix = torch.matmul(embeddings, embeddings.T)
+
+# 4. Print the matrix
+print(attention_matrix)
+# ==========================================
+
+#-------------------------------------------------------------------------------------------------
+
+# The Probability Distribution (Softmax)
+
+# We already get the whole similarity score for every vector in the matrix, but we need the scores in percentage
+# To convert raw Logits into Probabilities, we use the single most important activation function in Deep Learning: The Softmax Function.
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+# 1. Setup
+vocab = {"deva":0, "builds":1, "ai":2, "robots":3}
+word_embeddings = nn.Embedding(num_embeddings=len(vocab), embedding_dim=3)
+sentence = ["deva", "builds", "robots"]
+
+# 2. Get the word vectors
+indices = torch.tensor([vocab[w] for w in sentence], dtype=torch.long)
+embeddings = word_embeddings(indices) # Shape is (3, 3)
+
+# ==========================================
+# YOUR TASK IS HERE:
+# 3. Multiply 'embeddings' by 'embeddings.T' using torch.matmul()
+attention_matrix = torch.matmul(embeddings, embeddings.T)
+
+attention_matrix = F.softmax(attention_matrix, dim=-1)
+
+# 4. Print the matrix
+print(attention_matrix)
+# ==========================================
+
+# Congrats now the result is with percentage, you can see the similarity percentage

@@ -1,36 +1,25 @@
-#Training steps : Tokenize, Dictioanry, Embedding
-
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
-# Dictionary
+# 1. Setup
 vocab = {"deva":0, "builds":1, "ai":2, "robots":3}
-vocab_size = len(vocab)
-
-# Vector Dimention (3 dimentional)
-embedding_dim = 3
-
-# Create pytorch embedding -> it neds num_embeddings, embedding_dim
-word_embeddings = nn.Embedding(num_embeddings=vocab_size, embedding_dim=embedding_dim)
-
-# Input
+word_embeddings = nn.Embedding(num_embeddings=len(vocab), embedding_dim=3)
 sentence = ["deva", "builds", "robots"]
 
-# Convert sentence into vector
-
-# Create a dictionary of unique words
-dict = {vocab: i for i, vocab in enumerate(set(sentence))}
-
+# 2. Get the word vectors
 indices = torch.tensor([vocab[w] for w in sentence], dtype=torch.long)
+embeddings = word_embeddings(indices) # Shape is (3, 3)
 
-sentence_tensor = torch.tensor(indices)
+# ==========================================
+# YOUR TASK IS HERE:
+# 3. Multiply 'embeddings' by 'embeddings.T' using torch.matmul()
+attention_matrix = torch.matmul(embeddings, embeddings.T)
 
-embeddings = word_embeddings(sentence_tensor)
+attention_matrix = F.softmax(attention_matrix, dim=-1)
 
-row0 = embeddings[0]
+# 4. Print the matrix
+print(attention_matrix)
+# ==========================================
 
-row2 = embeddings[2]
-
-result = torch.dot(row0, row2)
-
-print(result)
+print(torch.sum(attention_matrix[0]))
